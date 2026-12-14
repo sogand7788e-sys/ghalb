@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🫀 سامانه هوشمند پیش‌بینی آریتمی</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card2: #273449;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --primary: #38bdf8;
+    --primary-dark: #0ea5e9;
+    --danger: #f87171;
+    --success: #4ade80;
+    --border: #334155;
+  }
+  body.light {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --card2: #f8fafc;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #0ea5e9;
+    --primary-dark: #0284c7;
+    --danger: #dc2626;
+    --success: #16a34a;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Tahoma, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    transition: background 0.3s, color 0.3s;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 25px; flex-wrap: wrap; gap: 12px;
+  }
+  header h1 { font-size: 1.6rem; color: var(--primary); }
+  header h1 span { font-size: 0.85rem; color: var(--muted); display: block; font-weight: normal; margin-top: 4px; }
+  .theme-btn {
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); padding: 8px 16px; border-radius: 10px;
+    cursor: pointer; font-size: 0.9rem; transition: all 0.2s;
+  }
+  .theme-btn:hover { border-color: var(--primary); }
+
+  .tabs {
+    display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .tab {
+    padding: 10px 20px; border-radius: 10px; cursor: pointer;
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--muted); font-size: 0.9rem; transition: all 0.2s;
+  }
+  .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .tab:hover:not(.active) { border-color: var(--primary); color: var(--text); }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.3s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card); border-radius: 16px;
+    padding: 22px; border: 1px solid var(--border);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 1.1rem; margin-bottom: 16px;
+    color: var(--primary); display: flex; align-items: center; gap: 8px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+  }
+  .field { display: flex; flex-direction: column; position: relative; }
+  .field label {
+    font-size: 0.82rem; margin-bottom: 5px; color: var(--muted);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .field label .info {
+    display: inline-block; width: 14px; height: 14px;
+    border-radius: 50%; background: var(--card2); color: var(--muted);
+    font-size: 0.65rem; text-align: center; line-height: 14px;
+    cursor: help; border: 1px solid var(--border);
+  }
+  .field input {
+    padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px;
+    background: var(--card2); color: var(--text); font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .field input:focus {
+    outline: none; border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(56,189,248,0.15);
+  }
+
+  .btn {
+    padding: 12px 28px; border-radius: 11px; border: none;
+    font-size: 1rem; font-weight: bold; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(56,189,248,0.35); }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+
+  .result-card {
+    margin-top: 20px; padding: 24px; border-radius: 16px;
+    text-align: center; animation: pop 0.4s;
+  }
+  @keyframes pop { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .result-card.high {
+    background: linear-gradient(135deg, rgba(248,113,113,0.18), rgba(248,113,113,0.05));
+    border: 2px solid var(--danger);
+  }
+  .result-card.low {
+    background: linear-gradient(135deg, rgba(74,222,128,0.18), rgba(74,222,128,0.05));
+    border: 2px solid var(--success);
+  }
+  .result-card .big { font-size: 2rem; font-weight: bold; margin-bottom: 8px; }
+  .result-card.high .big { color: var(--danger); }
+  .result-card.low .big { color: var(--success); }
+  .confidence {
+    display: inline-block; margin-top: 10px; padding: 5px 16px;
+    border-radius: 20px; background: var(--card2); font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .progress-bar {
+    height: 10px; background: var(--card2); border-radius: 5px;
+    margin-top: 12px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 5px; transition: width 0.8s;
+  }
+
+  .path-box {
+    margin-top: 16px; background: var(--card2); border-radius: 12px;
+    padding: 14px; font-size: 0.82rem; max-height: 300px; overflow-y: auto;
+    line-height: 1.9; white-space: pre-wrap; color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .path-box .ok { color: var(--success); }
+  .path-box .no { color: var(--danger); }
+  .path-box .final { color: var(--primary); font-weight: bold; }
+
+  /* SVG Tree */
+  #treeSvg { width: 100%; height: auto; background: var(--card2); border-radius: 12px; }
+  .node-circle { fill: var(--card); stroke: var(--primary); stroke-width: 2; }
+  .node-leaf-1 { fill: rgba(248,113,113,0.2); stroke: var(--danger); }
+  .node-leaf-0 { fill: rgba(74,222,128,0.2); stroke: var(--success); }
+  .node-text { fill: var(--text); font-size: 11px; text-anchor: middle; }
+  .edge { stroke: var(--border); stroke-width: 1.5; fill: none; }
+
+  .history-item {
+    background: var(--card2); padding: 12px 16px; border-radius: 10px;
+    margin-bottom: 10px; display: flex; justify-content: space-between;
+    align-items: center; font-size: 0.85rem; border: 1px solid var(--border);
+  }
+  .history-item .badge {
+    padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: bold;
+  }
+  .badge.high { background: rgba(248,113,113,0.2); color: var(--danger); }
+  .badge.low { background: rgba(74,222,128,0.2); color: var(--success); }
+
+  .upload-area {
+    border: 2px dashed var(--border); border-radius: 12px;
+    padding: 30px; text-align: center; cursor: pointer;
+    transition: all 0.2s; color: var(--muted);
+  }
+  .upload-area:hover { border-color: var(--primary); color: var(--primary); }
+  .upload-area input { display: none; }
+  table {
+    width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 0.82rem;
+  }
+  th, td {
+    padding: 8px 10px; text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  th { background: var(--card2); color: var(--primary); font-weight: bold; }
+  tr:hover td { background: var(--card2); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>🫀 سامانه هوشمند پیش‌بینی آریتمی
+      <span>مدل Random Trees – خروجی: 0 (کم‌خطر) یا 1 (پرخطر)</span>
+    </h1>
+    <button class="theme-btn" onclick="toggleTheme()">🌙 تغییر تم</button>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('single', this)">📝 پیش‌بینی تکی</div>
+    <div class="tab" onclick="switchTab('batch', this)">📊 پیش‌بینی دسته‌ای</div>
+    <div class="tab" onclick="switchTab('tree', this)">🌳 نمای درخت</div>
+    <div class="tab" onclick="switchTab('history', this)">🕘 تاریخچه</div>
+  </div>
+
+  <!-- تب تک -->
+  <div id="single" class="panel active">
+    <div class="card">
+      <h2>📌 ورود متغیرهای بیمار</h2>
+      <div class="form-grid" id="formGrid"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="predict()">🔮 پیش‌بینی</button>
+        <button class="btn btn-outline" onclick="randomFill()">🎲 مقدار تصادفی</button>
+        <button class="btn btn-outline" onclick="clearForm()">🧹 پاک کردن</button>
+      </div>
+      <div id="resultArea"></div>
+    </div>
+  </div>
+
+  <!-- تب دسته‌ای -->
+  <div id="batch" class="panel">
+    <div class="card">
+      <h2>📊 بارگذاری فایل CSV</h2>
+      <p style="color:var(--muted); font-size:0.85rem; margin-bottom:12px;">
+        فایل CSV با ۲۰ ستون متغیرها و حداقل یک ردیف داده بارگذاری کنید. سطر اول باید نام ستون‌ها باشد.
+      </p>
+      <div class="upload-area" onclick="document.getElementById('csvFile').click()">
+        <div style="font-size:2rem; margin-bottom:8px;">📁</div>
+        <div>برای انتخاب فایل CSV کلیک کنید</div>
+        <div style="font-size:0.78rem; margin-top:6px;">(یا فایل را اینجا رها کنید)</div>
+        <input type="file" id="csvFile" accept=".csv" onchange="handleCSV(event)">
+      </div>
+      <div id="batchResult"></div>
+    </div>
+  </div>
+
+  <!-- تب درخت -->
+  <div id="tree" class="panel">
+    <div class="card">
+      <h2>🌳 نمای درختی درخت تصمیم</h2>
+      <p style="color:var(--muted); font-size:0.85rem; margin-bottom:12px;">
+        ساختار ساده‌شده درخت (شاخه‌های اصلی). برای دیدن جزئیات کامل، از تب «پیش‌بینی تکی» استفاده کنید.
+      </p>
+      <div style="overflow-x:auto;">
+        <svg id="treeSvg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- تب تاریخچه -->
+  <div id="history" class="panel">
+    <div class="card">
+      <h2>🕘 تاریخچه پیش‌بینی‌ها</h2>
+      <div class="btn-row" style="margin-top:0; margin-bottom:16px;">
+        <button class="btn btn-outline" onclick="clearHistory()">🗑 پاک کردن تاریخچه</button>
+        <button class="btn btn-outline" onclick="downloadHistory()">⬇️ دانلود JSON</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ====== متغیرها و توضیحات ======
+const VARIABLES = [
+  { name: 'heart_rate', desc: 'ضربان قلب (bpm)', min: 40, max: 180 },
+  { name: 'pr_interval', desc: 'فاصله PR (ms)', min: 80, max: 250 },
+  { name: 'qrs_duration', desc: 'مدت QRS (ms)', min: 60, max: 180 },
+  { name: 'qt_interval', desc: 'فاصله QT (ms)', min: 300, max: 500 },
+  { name: 'rr_variability', desc: 'تغییرپذیری RR', min: 10, max: 150 },
+  { name: 'st_elevation', desc: 'بالارفتن ST', min: 0, max: 0.5 },
+  { name: 'p_wave_amplitude', desc: 'دامنه موج P', min: 0.01, max: 0.3 },
+  { name: 't_wave_inversion', desc: 'وارونگی موج T', min: 0, max: 0.9 },
+  { name: 'lf_hf_ratio', desc: 'نسبت LF/HF', min: 0.5, max: 3 },
+  { name: 'sdnn', desc: 'SDNN', min: 10, max: 150 },
+  { name: 'patient_age', desc: 'سن نرمال‌شده', min: 0, max: 1 },
+  { name: 'bmi', desc: 'شاخص توده بدنی نرمال‌شده', min: 0, max: 1 },
+  { name: 'cholesterol', desc: 'کلسترول نرمال‌شده', min: 0, max: 1 },
+  { name: 'blood_pressure_sys', desc: 'فشار سیستولیک نرمال‌شده', min: 0, max: 1 },
+  { name: 'blood_pressure_dia', desc: 'فشار دیاستولیک نرمال‌شده', min: 0, max: 1 },
+  { name: 'smoking_years', desc: 'سال‌های سیگار نرمال‌شده', min: 0, max: 1 },
+  { name: 'fasting_glucose', desc: 'قند ناشتا نرمال‌شده', min: 0, max: 1 },
+  { name: 'hemoglobin', desc: 'هموگلوبین نرمال‌شده', min: 0, max: 1 },
+  { name: 'creatinine', desc: 'کراتینین نرمال‌شده', min: 0, max: 1 },
+  { name: 'alt_enzyme', desc: 'آنزیم ALT نرمال‌شده', min: 0, max: 1 }
+];
+
+// ساخت فرم
+const formGrid = document.getElementById('formGrid');
+VARIABLES.forEach(v => {
+  const div = document.createElement('div');
+  div.className = 'field';
+  div.innerHTML = `
+    <label title="${v.desc}">
+      ${v.name}
+      <span class="info" title="${v.desc}">i</span>
+    </label>
+    <input id="f_${v.name}" type="number" step="any" placeholder="${v.min} تا ${v.max}">
+  `;
+  formGrid.appendChild(div);
+});
+
+// ====== موتور پیش‌بینی ======
+function evaluate(x) {
+  const path = [];
+  let out = 0;
+  let depth = 0;
+  function s(msg, ok = true) {
+    path.push({ msg, ok });
+    depth++;
+  }
+
+  if (x.lf_hf_ratio <= 2.114) {
+    s(`lf_hf_ratio=${x.lf_hf_ratio} ≤ 2.114`);
+    if (x.qt_interval <= 435.050) {
+      s(`qt_interval=${x.qt_interval} ≤ 435.050`);
+      if (x.qt_interval <= 408.443) {
+        s(`qt_interval=${x.qt_interval} ≤ 408.443`);
+        if (x.t_wave_inversion <= 0.482) {
+          s(`t_wave_inversion=${x.t_wave_inversion} ≤ 0.482`);
+          if (x.p_wave_amplitude <= 0.143) { s(`p_wave_amplitude=${x.p_wave_amplitude} ≤ 0.143 → خروجی 1`); out = 1; }
+          else { s(`p_wave_amplitude=${x.p_wave_amplitude} > 0.143 → خروجی 0`, false); out = 0; }
+        } else {
+          s(`t_wave_inversion=${x.t_wave_inversion} > 0.482`, false);
+          if (x.p_wave_amplitude <= 0.128) {
+            s(`p_wave_amplitude=${x.p_wave_amplitude} ≤ 0.128`);
+            if (x.lf_hf_ratio <= 1.500) { s(`lf_hf_ratio=${x.lf_hf_ratio} ≤ 1.500 → خروجی 0`, false); out = 0; }
+            else {
+              s(`lf_hf_ratio=${x.lf_hf_ratio} > 1.500`, false);
+              if (x.lf_hf_ratio <= 1.888) {
+                s(`lf_hf_ratio=${x.lf_hf_ratio} ≤ 1.888`);
+                if (x.t_wave_inversion <= 0.639) {
+                  s(`t_wave_inversion=${x.t_wave_inversion} ≤ 0.639`);
+                  if (x.p_wave_amplitude <= 0.088) { s(`p_wave_amplitude=${x.p_wave_amplitude} ≤ 0.088 → خروجی 1`); out = 1; }
+                  else {
+                    s(`p_wave_amplitude=${x.p_wave_amplitude} > 0.088`, false);
+                    if (x.rr_variability <= 86.762) {
+                      s(`rr_variability=${x.rr_variability} ≤ 86.762`);
+                      if (x.blood_pressure_sys <= 0.436) {
+                        s(`blood_pressure_sys=${x.blood_pressure_sys} ≤ 0.436`);
+                        if (x.blood_pressure_dia <= 0.405) { s(`blood_pressure_dia=${x.blood_pressure_dia} ≤ 0.405 → خروجی 0`, false); out = 0; }
+                        else {
+                          s(`blood_pressure_dia=${x.blood_pressure_dia} > 0.405`, false);
+                          if (x.qrs_duration <= 135.389) { s(`qrs_duration=${x.qrs_duration} ≤ 135.389 → خروجی 1`); out = 1; }
+                          else { s(`qrs_duration=${x.qrs_duration} > 135.389 → خروجی 0`, false); out = 0; }
+                        }
+                      } else { s(`blood_pressure_sys=${x.blood_pressure_sys} > 0.436 → خروجی 1`); out = 1; }
+                    } else { s(`rr_variability=${x.rr_variability} > 86.762 → خروجی 0`, false); out = 0; }
+                  }
+                } else { s(`t_wave_inversion=${x.t_wave_inversion} > 0.639 → خروجی 0`, false); out = 0; }
+              } else {
+                s(`lf_hf_ratio=${x.lf_hf_ratio} > 1.888`, false);
+                if (x.fasting_glucose <= 0.178) { s(`fasting_glucose=${x.fasting_glucose} ≤ 0.178 → خروجی 0`, false); out = 0; }
+                else { s(`fasting_glucose=${x.fasting_glucose} > 0.178 → خروجی 1`); out = 1; }
+              }
+            }
+          } else { s(`p_wave_amplitude=${x.p_wave_amplitude} > 0.128 → خروجی 0`, false); out = 0; }
+        }
+      } else {
+        s(`qt_interval=${x.qt_interval} > 408.443`, false);
+        if (x.p_wave_amplitude <= 0.131) {
+          s(`p_wave_amplitude=${x.p_wave_amplitude} ≤ 0.131`);
+          if (x.lf_hf_ratio <= 1.779) {
+            s(`lf_hf_ratio=${x.lf_hf_ratio} ≤ 1.779`);
+            if (x.qt_interval <= 419.294) { s(`qt_interval=${x.qt_interval} ≤ 419.294 → خروجی 1`); out = 1; }
+            else {
+              s(`qt_interval=${x.qt_interval} > 419.294`, false);
+              if (x.heart_rate <= 102.535) {
+                s(`heart_rate=${x.heart_rate} ≤ 102.535`);
+                if (x.st_elevation <= 0.118) { s(`st_elevation=${x.st_elevation} ≤ 0.118 → خروجی 1`); out = 1; }
+                else { s(`st_elevation=${x.st_elevation} > 0.118 → خروجی 0`, false); out = 0; }
+              } else {
+                s(`heart_rate=${x.heart_rate} > 102.535`, false);
+                if (x.heart_rate <= 150.972) {
+                  s(`heart_rate=${x.heart_rate} ≤ 150.972`);
+                  if (x.alt_enzyme <= 0.197) {
+                    s(`alt_enzyme=${x.alt_enzyme} ≤ 0.197`);
+                    if (x.hemoglobin <= 0.123) { s(`hemoglobin=${x.hemoglobin} ≤ 0.123 → خروجی 0`, false); out = 0; }
+                    else { s(`hemoglobin=${x.hemoglobin} > 0.123 → خروجی 1`); out = 1; }
+                  } else { s(`alt_enzyme=${x.alt_enzyme} > 0.197 → خروجی 1`); out = 1; }
+                } else { s(`heart_rate=${x.heart_rate} > 150.972 → خروجی 0`, false); out = 0; }
+              }
+            }
+          } else {
+            s(`lf_hf_ratio=${x.lf_hf_ratio} > 1.779`, false);
+            if (x.t_wave_inversion <= 0.664) { s(`t_wave_inversion=${x.t_wave_inversion} ≤ 0.664 → خروجی 0`, false); out = 0; }
+            else {
+              s(`t_wave_inversion=${x.t_wave_inversion} > 0.664`, false);
+              if (x.lf_hf_ratio <= 2.037) {
+                s(`lf_hf_ratio=${x.lf_hf_ratio} ≤ 2.037`);
+                if (x.qt_interval <= 412.101) { s(`qt_interval=${x.qt_interval} ≤ 412.101 → خروجی 0`, false); out = 0; }
+                else { s(`qt_interval=${x.qt_interval} > 412.101 → خروجی 1`); out = 1; }
+              } else { s(`lf_hf_ratio=${x.lf_hf_ratio} > 2.037 → خروجی 0`, false); out = 0; }
+            }
+          }
+        } else {
+          s(`p_wave_amplitude=${x.p_wave_amplitude} > 0.131`, false);
+          if (x.t_wave_inversion <= 0.350) {
+            s(`t_wave_inversion=${x.t_wave_inversion} ≤ 0.350`);
+            if (x.t_wave_inversion <= 0.229) { s(`t_wave_inversion=${x.t_wave_inversion} ≤ 0.229 → خروجی 1`); out = 1; }
+            else {
+              s(`t_wave_inversion=${x.t_wave_inversion} > 0.229`, false);
+              if (x.qt_interval <= 420.303) {
+                s(`qt_interval=${x.qt_interval} ≤ 420.303`);
+                if (x.hemoglobin <= 0.556) {
+                  s(`hemoglobin=${x.hemoglobin} ≤ 0.556`);
+                  if (x.p_wave_amplitude <= 0.199) {
+                    s(`p_wave_amplitude=${x.p_wave_amplitude} ≤ 0.199`);
+                    if (x.smoking_years <= 0.486) { s(`smoking_years=${x.smoking_years} ≤ 0.486 → خروجی 0`, false); out = 0; }
+                    else { s(`smoking_years=${x.smoking_years} > 0.486 → خروجی 1`); out = 1; }
+                  } else { s(`p_wave_amplitude=${x.p_wave_amplitude} > 0.199 → خروجی 1`); out = 1; }
+                } else { s(`hemoglobin=${x.hemoglobin} > 0.556 → خروجی 0`, false); out = 0; }
+              } else {
+                s(`qt_interval=${x.qt_interval} > 420.303`, false);
+                if (x.blood_pressure_sys <= 0.265) {
+                  s(`blood_pressure_sys=${x.blood_pressure_sys} ≤ 0.265`);
+                  if (x.bmi <= 0.181) { s(`bmi=${x.bmi} ≤ 0.181 → خروجی 1`); out = 1; }
+                  else { s(`bmi=${x.bmi} > 0.181 → خروجی 0`, false); out = 0; }
+                } else { s(`blood_pressure_sys=${x.blood_pressure_sys} > 0.265 → خروجی 1`); out = 1; }
+              }
+            }
+          } else {
+            s(`t_wave_inversion=${x.t_wave_inversion} > 0.350`, false);
+            if (x.lf_hf_ratio <= 1.760) {
+              s(`lf_hf_ratio=${x.lf_hf_ratio} ≤ 1.760`);
+              if (x.p_wave_amplitude <= 0.153) {
+                s(`p_wave_amplitude=${x.p_wave_amplitude} ≤ 0.153`);
+                if (x.qt_interval <= 423.062) { s(`qt_interval=${x.qt_interval} ≤ 423.062 → خروجی 0`, false); out = 0; }
+                else {
+                  s(`qt_interval=${x.qt_interval} > 423.062`, false);
+                  if (x.cholesterol <= 0.043) { s(`cholesterol=${x.cholesterol} ≤ 0.043 → خروجی 1`); out = 1; }
+                  else {
+                    s(`cholesterol=${x.cholesterol} > 0.043`, false);
+                    if (x.hemoglobin <= 0.042) { s(`hemoglobin=${x.hemoglobin} ≤ 0.042 → خروجی 1`); out = 1; }
+                    else {
+                      s(`hemoglobin=${x.hemoglobin} > 0.042`, false);
+                      if (x.bmi <= 0.392) {
+                        s(`bmi=${x.bmi} ≤ 0.392`);
+                        if (x.patient_age <= 0.231) { s(`patient_age=${x.patient_age} ≤ 0.231 → خروجی 0`, false); out = 0; }
+                        else {
+                          s(`patient_age=${x.patient_age} > 0.231`, false);
+                          if (x.t_wave_inversion <= 0.517) { s(`t_wave_inversion=${x.t_wave_inversion} ≤ 0.517 → خروجی 1`); out = 1; }
+                          else { s(`t_wave_inversion=${x.t_wave_inversion} > 0.517 → خروجی 0`, false); out = 0; }
+                        }
+                      } else { s(`bmi=${x.bmi} > 0.392 → خروجی 0`, false); out = 0; }
+                    }
+                  }
+                }
+              } else { s(`p_wave_amplitude=${x.p_wave_amplitude} > 0.153 → خروجی 0`, false); out = 0; }
+            } else {
+              s(`lf_hf_ratio=${x.lf_hf_ratio} > 1.760`, false);
+              if (x.t_wave_inversion <= 0.689) { s(`t_wave_inversion=${x.t_wave_inversion} ≤ 0.689 → خروجی 0`, false); out = 0; }
+              else {
+                s(`t_wave_inversion=${x.t_wave_inversion} > 0.689`, false);
+                if (x.p_wave_amplitude <= 0.188) { s(`p_wave_amplitude=${x.p_wave_amplitude} ≤ 0.188 → خروجی 1`); out = 1; }
+                else { s(`p_wave_amplitude=${x.p_wave_amplitude} > 0.188 → خروجی 0`, false); out = 0; }
+              }
+            }
+          }
+        }
+      }
+    } else {
+      s(`qt_interval=${x.qt_interval} > 435.050`, false);
+      if (x.t_wave_inversion <= 0.655) {
+        s(`t_wave_inversion=${x.t_wave_inversion} ≤ 0.655`);
+        if (x.qt_interval <= 441.924) {
+          s(`qt_interval=${x.qt_interval} ≤ 441.924`);
+          if (x.t_wave_inversion <= 0.540) { s(`t_wave_inversion=${x.t_wave_inversion} ≤ 0.540 → خروجی 1`); out = 1; }
+          else {
+            s(`t_wave_inversion=${x.t_wave_inversion} > 0.540`, false);
+            if (x.p_wave_amplitude <= 0.130) { s(`p_wave_amplitude=${x.p_wave_amplitude} ≤ 0.130 → خروجی 1`); out = 1; }
+            else {
+              s(`p_wave_amplitude=${x.p_wave_amplitude} > 0.130`, false);
+              if (x.rr_variability <= 61.818) { s(`rr_variability=${x.rr_variability} ≤ 61.818 → خروجی 0`, false); out = 0; }
+              else {
+                s(`rr_variability=${x.rr_variability} > 61.818`, false);
+                if (x.rr_variability <= 105.742) { s(`rr_variability=${x.rr_variability} ≤ 105.742 → خروجی 0`, false); out = 0; }
+                else { s(`rr_variability=${x.rr_variability} > 105.742 → خروجی 1`); out = 1; }
+              }
+            }
+          }
+        } else { s(`qt_interval=${x.qt_interval} > 441.924 → خروجی 1`); out = 1; }
+      } else {
+        s(`t_wave_inversion=${x.t_wave_inversion} > 0.655`, false);
+        if (x.p_wave_amplitude <= 0.159) {
+          s(`p_wave_amplitude=${x.p_wave_amplitude} ≤ 0.159`);
+          if (x.t_wave_inversion <= 0.738) {
+            s(`t_wave_inversion=${x.t_wave_inversion} ≤ 0.738`);
+            if (x.t_wave_inversion <= 0.657) { s(`t_wave_inversion=${x.t_wave_inversion} ≤ 0.657 → خروجی 0`, false); out = 0; }
+            else { s(`t_wave_inversion=${x.t_wave_inversion} > 0.657 → خروجی 1`); out = 1; }
+          } else {
+            s(`t_wave_inversion=${x.t_wave_inversion} > 0.738`, false);
+            if (x.bmi <= 0.479) {
+              s(`bmi=${x.bmi} ≤ 0.479`);
+              if (x.blood_pressure_dia <= 0.350) { s(`blood_pressure_dia=${x.blood_pressure_dia} ≤ 0.350 → خروجی 1`); out = 1; }
+              else {
+                s(`blood_pressure_dia=${x.blood_pressure_dia} > 0.350`, false);
+                if (x.sdnn <= 58.848) { s(`sdnn=${x.sdnn} ≤ 58.848 → خروجی 1`); out = 1; }
+                else { s(`sdnn=${x.sdnn} > 58.848 → خروجی 0`, false); out = 0; }
+              }
+            } else { s(`bmi=${x.bmi} > 0.479 → خروجی 0`, false); out = 0; }
+          }
+        } else { s(`p_wave_amplitude=${x.p_wave_amplitude} > 0.159 → خروجی 0`, false); out = 0; }
+      }
+    }
+  } else {
+    s(`lf_hf_ratio=${x.lf_hf_ratio} > 2.114`, false);
+    if (x.t_wave_inversion <= 0.415) { s(`t_wave_inversion=${x.t_wave_inversion} ≤ 0.415 → خروجی 1`); out = 1; }
+    else {
+      s(`t_wave_inversion=${x.t_wave_inversion} > 0.415`, false);
+      if (x.lf_hf_ratio <= 2.497) {
+        s(`lf_hf_ratio=${x.lf_hf_ratio} ≤ 2.497`);
+        if (x.st_elevation <= 0.222) {
+          s(`st_elevation=${x.st_elevation} ≤ 0.222`);
+          if (x.lf_hf_ratio <= 2.208) {
+            s(`lf_hf_ratio=${x.lf_hf_ratio} ≤ 2.208`);
+            if (x.qt_interval <= 446.134) {
+              s(`qt_interval=${x.qt_interval} ≤ 446.134`);
+              if (x.qrs_duration <= 131.355) {
+                s(`qrs_duration=${x.qrs_duration} ≤ 131.355`);
+                if (x.rr_variability <= 81.950) {
+                  s(`rr_variability=${x.rr_variability} ≤ 81.950`);
+                  if (x.pr_interval <= 180.653) {
+                    s(`pr_interval=${x.pr_interval} ≤ 180.653`);
+                    if (x.blood_pressure_dia <= 0.292) { s(`blood_pressure_dia=${x.blood_pressure_dia} ≤ 0.292 → خروجی 0`, false); out = 0; }
+                    else {
+                      s(`blood_pressure_dia=${x.blood_pressure_dia} > 0.292`, false);
+                      if (x.heart_rate <= 125.686) {
+                        s(`heart_rate=${x.heart_rate} ≤ 125.686`);
+                        if (x.creatinine <= 0.057) { s(`creatinine=${x.creatinine} ≤ 0.057 → خروجی 0`, false); out = 0; }
+                        else { s(`creatinine=${x.creatinine} > 0.057 → خروجی 1`); out = 1; }
+                      } else { s(`heart_rate=${x.heart_rate} > 125.686 → خروجی 0`, false); out = 0; }
+                    }
+                  } else { s(`pr_interval=${x.pr_interval} > 180.653 → خروجی 0`, false); out = 0; }
+                } else {
+                  s(`rr_variability=${x.rr_variability} > 81.950`, false);
+                  if (x.qrs_duration <= 118.781) {
+                    s(`qrs_duration=${x.qrs_duration} ≤ 118.781`);
+                    if (x.sdnn <= 90.420) {
+                      s(`sdnn=${x.sdnn} ≤ 90.420`);
+                      if (x.fasting_glucose <= 0.908) { s(`fasting_glucose=${x.fasting_glucose} ≤ 0.908 → خروجی 1`); out = 1; }
+                      else { s(`fasting_glucose=${x.fasting_glucose} > 0.908 → خروجی 0`, false); out = 0; }
+                    } else { s(`sdnn=${x.sdnn} > 90.420 → خروجی 0`, false); out = 0; }
+                  } else { s(`qrs_duration=${x.qrs_duration} > 118.781 → خروجی 0`, false); out = 0; }
+                }
+              } else { s(`qrs_duration=${x.qrs_duration} > 131.355 → خروجی 0`, false); out = 0; }
+            } else { s(`qt_interval=${x.qt_interval} > 446.134 → خروجی 1`); out = 1; }
+          } else {
+            s(`lf_hf_ratio=${x.lf_hf_ratio} > 2.208`, false);
+            if (x.p_wave_amplitude <= 0.208) {
+              s(`p_wave_amplitude=${x.p_wave_amplitude} ≤ 0.208`);
+              if (x.patient_age <= 0.268) {
+                s(`patient_age=${x.patient_age} ≤ 0.268`);
+                if (x.t_wave_inversion <= 0.595) {
+                  s(`t_wave_inversion=${x.t_wave_inversion} ≤ 0.595`);
+                  if (x.hemoglobin <= 0.658) { s(`hemoglobin=${x.hemoglobin} ≤ 0.658 → خروجی 0`, false); out = 0; }
+                  else { s(`hemoglobin=${x.hemoglobin} > 0.658 → خروجی 1`); out = 1; }
+                } else {
+                  s(`t_wave_inversion=${x.t_wave_inversion} > 0.595`, false);
+                  if (x.bmi <= 0.528) { s(`bmi=${x.bmi} ≤ 0.528 → خروجی 1`); out = 1; }
+                  else {
+                    s(`bmi=${x.bmi} > 0.528`, false);
+                    if (x.t_wave_inversion <= 0.631) { s(`t_wave_inversion=${x.t_wave_inversion} ≤ 0.631 → خروجی 1`); out = 1; }
+                    else {
+                      s(`t_wave_inversion=${x.t_wave_inversion} > 0.631`, false);
+                      if (x.p_wave_amplitude <= 0.160) { s(`p_wave_amplitude=${x.p_wave_amplitude} ≤ 0.160 → خروجی 0`, false); out = 0; }
+                      else { s(`p_wave_amplitude=${x.p_wave_amplitude} > 0.160 → خروجی 1`); out = 1; }
+                    }
+                  }
+                }
+              } else { s(`patient_age=${x.patient_age} > 0.268 → خروجی 1`); out = 1; }
+            } else {
+              s(`p_wave_amplitude=${x.p_wave_amplitude} > 0.208`, false);
+              if (x.qt_interval <= 411.282) { s(`qt_interval=${x.qt_interval} ≤ 411.282 → خروجی 1`); out = 1; }
+              else { s(`qt_interval=${x.qt_interval} > 411.282 → خروجی 0`, false); out = 0; }
+            }
+          }
+        } else { s(`st_elevation=${x.st_elevation} > 0.222 → خروجی 0`, false); out = 0; }
+      } else { s(`lf_hf_ratio=${x.lf_hf_ratio} > 2.497 → خروجی 1`); out = 1; }
+    }
+  }
+
+  // محاسبه درصد اطمینان تقریبی بر اساس عمق
+  const confidence = Math.min(95, 60 + depth * 4);
+  return { out, path, depth, confidence };
+}
+
+// ====== پیش‌بینی تکی ======
+function getValues() {
+  const x = {};
+  VARIABLES.forEach(v => {
+    const el = document.getElementById('f_' + v.name);
+    x[v.name] = parseFloat(el.value) || 0;
+  });
+  return x;
+}
+
+function predict() {
+  const x = getValues();
+  const res = evaluate(x);
+  const area = document.getElementById('resultArea');
+  const isHigh = res.out === 1;
+  const pct = res.confidence;
+
+  area.innerHTML = `
+    <div class="result-card ${isHigh ? 'high' : 'low'}">
+      <div class="big">${isHigh ? '⚠️ خطر آریتمی وجود دارد' : '✅ خطر آریتمی کم است'}</div>
+      <div style="color:var(--muted);">خروجی مدل: <b>${res.out}</b></div>
+      <div class="confidence">اطمینان تقریبی: ${pct}% (عمق: ${res.depth})</div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${pct}%; background:${isHigh ? 'var(--danger)' : 'var(--success)'};"></div>
+      </div>
+    </div>
+    <div class="path-box">
+      <div style="color:var(--primary); font-weight:bold; margin-bottom:8px;">🌳 مسیر تصمیم‌گیری:</div>
+      ${res.path.map((p, i) => `<div class="${p.ok ? 'ok' : 'no'}">${i+1}. ${p.msg}</div>`).join('')}
+      <div class="final" style="margin-top:8px;">🎯 خروجی نهایی: ${res.out}</div>
+    </div>
+  `;
+
+  // ذخیره در تاریخچه
+  saveHistory({ time: new Date().toLocaleString('fa-IR'), input: x, output: res.out, confidence: pct });
+}
+
+function randomFill() {
+  VARIABLES.forEach(v => {
+    const val = (Math.random() * (v.max - v.min) + v.min).toFixed(3);
+    document.getElementById('f_' + v.name).value = val;
+  });
+}
+
+function clearForm() {
+  VARIABLES.forEach(v => document.getElementById('f_' + v.name).value = '');
+  document.getElementById('resultArea').innerHTML = '';
+}
+
+// ====== CSV ======
+function handleCSV(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const text = e.target.result.trim();
+    const lines = text.split(/\r?\n/);
+    const headers = lines[0].split(',').map(h => h.trim());
+    const rows = lines.slice(1).map(l => l.split(',').map(c => c.trim()));
+    const results = [];
+    rows.forEach((r, idx) => {
+      const x = {};
+      VARIABLES.forEach(v => {
+        const i = headers.indexOf(v.name);
+        x[v.name] = i >= 0 ? parseFloat(r[i]) || 0 : 0;
+      });
+      const res = evaluate(x);
+      results.push({ row: idx + 1, out: res.out, confidence: res.confidence });
+    });
+    renderBatch(results);
+  };
+  reader.readAsText(file);
+}
+
+function renderBatch(results) {
+  const area = document.getElementById('batchResult');
+  const highCount = results.filter(r => r.out === 1).length;
+  area.innerHTML = `
+    <div style="margin-top:20px; padding:16px; background:var(--card2); border-radius:12px;">
+      <b>📈 خلاصه:</b> ${results.length} ردیف پردازش شد — 
+      <span style="color:var(--danger);">${highCount} پرخطر</span> ، 
+      <span style="color:var(--success);">${results.length - highCount} کم‌خطر</span>
+    </div>
+    <table>
+      <thead><tr><th>ردیف</th><th>خروجی</th><th>وضعیت</th><th>اطمینان</th></tr></thead>
+      <tbody>
+        ${results.map(r => `
+          <tr>
+            <td>${r.row}</td>
+            <td><b>${r.out}</b></td>
+            <td><span class="badge ${r.out === 1 ? 'high' : 'low'}">${r.out === 1 ? 'پرخطر' : 'کم‌خطر'}</span></td>
+            <td>${r.confidence}%</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+// ====== تاریخچه ======
+function saveHistory(item) {
+  let h = JSON.parse(localStorage.getItem('arrhythmia_history') || '[]');
+  h.unshift(item);
+  if (h.length > 50) h = h.slice(0, 50);
+  localStorage.setItem('arrhythmia_history', JSON.stringify(h));
+  renderHistory();
+}
+
+function renderHistory() {
+  const h = JSON.parse(localStorage.getItem('arrhythmia_history') || '[]');
+  const list = document.getElementById('historyList');
+  if (h.length === 0) {
+    list.innerHTML = '<div style="text-align:center; color:var(--muted); padding:20px;">تاریخچه‌ای وجود ندارد</div>';
+    return;
+  }
+  list.innerHTML = h.map(item => `
+    <div class="history-item">
+      <div>
+        <div>${item.time}</div>
+        <div style="font-size:0.75rem; color:var(--muted); margin-top:3px;">
+          اطمینان: ${item.confidence}%
+        </div>
+      </div>
+      <span class="badge ${item.output === 1 ? 'high' : 'low'}">
+        ${item.output === 1 ? '⚠️ پرخطر' : '✅ کم‌خطر'}
+      </span>
+    </div>
+  `).join('');
+}
+
+function clearHistory() {
+  localStorage.removeItem('arrhythmia_history');
+  renderHistory();
+}
+
+function downloadHistory() {
+  const h = JSON.parse(localStorage.getItem('arrhythmia_history') || '[]');
+  const blob = new Blob([JSON.stringify(h, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'arrhythmia_history.json'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ====== درخت SVG ======
+function drawTree() {
+  const svg = document.getElementById('treeSvg');
+  const nodes = [
+    { x: 500, y: 40, label: 'lf_hf_ratio ≤ 2.114', type: 'split' },
+    { x: 250, y: 130, label: 'qt_interval ≤ 435.05', type: 'split' },
+    { x: 750, y: 130, label: 't_wave_inv ≤ 0.415', type: 'split' },
+    { x: 130, y: 220, label: 'qt ≤ 408.443', type: 'split' },
+    { x: 370, y: 220, label: 'qt > 408.443', type: 'split' },
+    { x: 650, y: 220, label: 'خروجی 1', type: 'leaf-1' },
+    { x: 860, y: 220, label: 'lf_hf ≤ 2.497', type: 'split' },
+    { x: 70, y: 320, label: 't_inv ≤ 0.482', type: 'split' },
+    { x: 200, y: 320, label: 't_inv > 0.482', type: 'split' },
+    { x: 320, y: 320, label: '...', type: 'split' },
+    { x: 430, y: 320, label: '...', type: 'split' },
+    { x: 800, y: 320, label: 'st_el ≤ 0.222', type: 'split' },
+    { x: 920, y: 320, label: 'خروجی 1', type: 'leaf-1' },
+    { x: 60, y: 420, label: 'خروجی 1', type: 'leaf-1' },
+    { x: 140, y: 420, label: 'خروجی 0', type: 'leaf-0' },
+    { x: 760, y: 420, label: 'lf_hf ≤ 2.208', type: 'split' },
+    { x: 850, y: 420, label: 'خروجی 0', type: 'leaf-0' }
+  ];
+  const edges = [
+    [0,1], [0,2], [1,3], [1,4], [2,5], [2,6], [3,7], [3,8],
+    [4,9], [4,10], [6,11], [6,12], [7,13], [7,14], [11,15], [11,16]
+  ];
+
+  svg.innerHTML = `
+    <defs>
+      <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+        <path d="M0,0 L8,4 L0,8 Z" fill="var(--border)"/>
+      </marker>
+    </defs>
+    ${edges.map(([a, b]) => {
+      const n1 = nodes[a], n2 = nodes[b];
+      const mx = (n1.x + n2.x) / 2;
+      return `<path class="edge" d="M${n1.x},${n1.y+18} Q${mx},${(n1.y+n2.y)/2} ${n2.x},${n2.y-18}" marker-end="url(#arrow)"/>`;
+    }).join('')}
+    ${nodes.map(n => {
+      const cls = n.type === 'leaf-1' ? 'node-leaf-1' : n.type === 'leaf-0' ? 'node-leaf-0' : 'node-circle';
+      const fill = n.type === 'leaf-1' ? 'var(--danger)' : n.type === 'leaf-0' ? 'var(--success)' : '';
+      const rx = Math.max(50, n.label.length * 6 + 20);
+      return `
+        <rect x="${n.x - rx/2}" y="${n.y - 16}" width="${rx}" height="32" rx="10" class="${cls}" fill="${fill}"/>
+        <text x="${n.x}" y="${n.y + 4}" class="node-text" style="${fill ? 'fill:#fff' : ''}">${n.label}</text>
+      `;
+    }).join('')}
+  `;
+}
+
+// ====== تب‌ها و تم ======
+function switchTab(id, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(id).classList.add('active');
+  if (id === 'tree') drawTree();
+  if (id === 'history') renderHistory();
+}
+
+function toggleTheme() {
+  document.body.classList.toggle('light');
+  const btn = document.querySelector('.theme-btn');
+  btn.textContent = document.body.classList.contains('light') ? '☀️ تم روشن' : '🌙 تم تاریک';
+}
+
+// راه‌اندازی
+renderHistory();
+</script>
+</body>
+</html>
